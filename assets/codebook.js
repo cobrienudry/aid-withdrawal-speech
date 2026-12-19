@@ -1,8 +1,10 @@
 // CODEBOOK. Edit here; the app and its coding guide both read this file.
 // Bump CB_VERSION whenever a category or question changes: it is saved with every code.
+// v3.2 (2026-12-18): technocratic loses its style question (the "jargon to avoid a political stance" option);
+//   blame, pain-blame and praise targets gain USAID and Trump.
 // v3.1 (2026-11-18): every choice question gets "Other" + a typed box; "Other theme" added.
 // v3 (2026-11-16) follows the team's category list; see speech_categories/v3/codebook_v3.md in the parent project.
-window.CB_VERSION = "v3.1-2026-11-18";
+window.CB_VERSION = "v3.2-2026-12-18";
 
 // Actor list reused by blame, accommodation and praise. A target not on the list: pick "Other"
 // and type it in the box; recurring new targets get added here.
@@ -13,6 +15,8 @@ const ACTORS = [
   ["other_african_gov", "Other African government"], ["opposition", "Opposition"], ["ngo", "NGO / civil society"],
   ["private_sector", "Private sector"], ["public", "The public / citizens"], ["other", "Other (type below)"],
 ];
+// Blame and praise targets: the actor list plus USAID and Trump, listed right after the United States.
+const TARGETS = [ACTORS[0], ["usaid", "USAID"], ["trump", "Trump / Donald Trump / President Trump"], ...ACTORS.slice(1)];
 const otherBox = (on = "target") => ({ id: "other_target", label: "If other: who?", text: true, placeholder: "name the target", showIf: [on, "other"] });
 
 // THEMES: present or not in a speech act. Several can apply at once.
@@ -24,7 +28,7 @@ window.CATS = [
   { id: "blame", key: "1", label: "Blame", color: "--pain",
     desc: "The speaker assigns fault for a problem to someone (a government, a donor, a group). Describing a problem without saying whose fault it is is not blame.",
     q: [
-      { id: "target", label: "Who is blamed? (all that apply)", many: true, opts: ACTORS },
+      { id: "target", label: "Who is blamed? (all that apply)", many: true, opts: TARGETS },
       otherBox(),
     ] },
   { id: "pain", key: "2", label: "Pain and suffering", color: "--sec",
@@ -32,7 +36,7 @@ window.CATS = [
     q: [
       { id: "aid_withdrawal", label: "Is the suffering due to aid withdrawal or aid cuts?", opts: [["yes", "Yes"], ["no", "No"]] },
       { id: "blame", label: "Suffering due to the withdrawal: is blame assigned? (all that apply)", showIf: ["aid_withdrawal", "yes"], many: true, only: "none",
-        opts: [["none", "No blame assigned"], ...ACTORS] },
+        opts: [["none", "No blame assigned"], ...TARGETS] },
       otherBox("blame"),
     ] },
   { id: "accommodation", key: "3", label: "Accommodation", color: "--acc",
@@ -48,7 +52,7 @@ window.CATS = [
   { id: "praise", key: "4", label: "Praise", color: "--praise",
     desc: "The speaker praises, thanks or commends an actor. Praise evaluates an actor positively; accommodation offers or concedes something. An act can be both.",
     q: [
-      { id: "target", label: "Who is praised? (all that apply)", many: true, opts: ACTORS },
+      { id: "target", label: "Who is praised? (all that apply)", many: true, opts: TARGETS },
       otherBox(),
       { id: "about", label: "Is the praise about aid?", opts: [["aid", "Aid-related"], ["general", "General (not about aid)"], ["both", "Both"]] },
     ] },
@@ -59,9 +63,7 @@ window.CATS = [
     ] },
   { id: "technocratic", key: "6", label: "Technocratic", color: "--tech",
     desc: "The speaker talks about aid or policy in technical, apolitical terms: figures, programme mechanics, implementation. Can combine with other themes; “pure technocratic” is computed later as technocratic with no other theme.",
-    q: [
-      { id: "style", label: "Which style?", opts: [["apolitical", "Apolitical (plain technical information)"], ["evasive", "Jargon to avoid a political stance"]] },
-    ] },
+    q: [] },
   { id: "security", key: "7", label: "Security concerns", color: "--venue",
     desc: "The speaker raises security concerns: terrorism, conflict, instability, border or migration security, military cooperation.",
     q: [] },
